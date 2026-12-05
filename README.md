@@ -174,3 +174,8 @@ For local work, put the dataset in `data/MRI-data/Training` and `data/MRI-data/T
 Dataset: [Brain Tumor MRI Dataset](https://www.kaggle.com/datasets/masoudnickparvar/brain-tumor-mri-dataset)
 by Masoud Nickparvar (a combination of the figshare, SARTAJ and Br35H collections). Models come from
 [timm](https://github.com/huggingface/pytorch-image-models).
+
+## License
+
+Code in this repository is released under the [MIT License](LICENSE). The dataset is not included and keeps
+its own terms on Kaggle.
