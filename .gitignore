@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+app/.venv/
+
+# Trained weights (94-111 MB each, over GitHub's file limit) - train with the notebooks
+models/*.pt
+
+# Dataset - download from Kaggle (see README)
+data/MRI-data/
+data/*.zip
+
+# macOS
+.DS_Store

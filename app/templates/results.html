@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+{% block meta %}PROJECT RESULTS <span class="sep">·</span> CLEAN TEST SPLIT: 1,332 SCANS <span class="sep">·</span> 4 CLASSES{% endblock %}
+{% block content %}
+<div class="results-page">
+<section class="hero">
+  <h1>What we found</h1>
+  <p>Four classes, 7,200 scans from several public sources. The headline "99% accuracy" that is common on this
+     dataset is inflated by duplicate images; on a clean split, the model also turns out to rely partly on
+     <i>which source</i> a scan comes from.</p>
+</section>
+
+<div class="kpis">
+  {% if stats.final_acc %}
+  <div class="kpi"><div class="kpi-label">Final model · clean test accuracy</div>
+    <div class="kpi-value">{{ '%.1f' % stats.final_acc }}%</div>
+    <div class="kpi-sub">ConvNeXt-Tiny with balanced sampling + style augmentation</div></div>
+  {% endif %}
+  {% if stats.missed_before is not none %}
+  <div class="kpi"><div class="kpi-label">Missed tumors (tumor → "no tumor")</div>
+    <div class="kpi-value">{{ stats.missed_before }} <span class="arrow">→</span> {{ stats.missed_after }}</div>
+    <div class="kpi-sub">of 1,103 tumor scans in the test set, baseline vs final</div></div>
+  {% endif %}
+  {% if stats.removed %}
+  <div class="kpi"><div class="kpi-label">Duplicate / leaked images removed</div>
+    <div class="kpi-value">{{ '{:,}'.format(stats.removed) }}</div>
+    <div class="kpi-sub">of 7,200 · exact copies and near-copies (perceptual hash)</div></div>
+  {% endif %}
+  {% if stats.leaky_cnn %}
+  <div class="kpi"><div class="kpi-label">Leakage inflation · small CNN</div>
+    <div class="kpi-value">+{{ '%.1f' % (stats.leaky_cnn - stats.clean_cnn) }} pts</div>
+    <div class="kpi-sub">{{ '%.1f' % stats.clean_cnn }}% clean vs {{ '%.1f' % stats.leaky_cnn }}% with duplicates left in</div></div>
+  {% endif %}
+</div>
+
+<div class="two-col">
+  <section class="panel">
+    <h2 class="section-title">Clean test accuracy by model</h2>
+    <p class="section-sub">Same clean split for every model (1,332 test scans).</p>
+    <div class="hbars">
+      {% for label, acc in ladder %}
+      <div class="hbar-row{{ ' final' if loop.last }}" title="{{ label }}: {{ '%.1f' % acc }}%">
+        <span class="hbar-label">{{ label }}</span>
+        <span class="hbar-track"><span class="hbar-fill" style="width: {{ (acc - 50) * 2 }}%"></span></span>
+        <span class="hbar-value">{{ '%.1f' % acc }}%</span>
+      </div>
+      {% endfor %}
+      <div class="hbar-axis"><span>50%</span><span>75%</span><span>100%</span></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2 class="section-title">Leakage inflates scores</h2>
+    <p class="section-sub">Test accuracy when duplicates are removed (clean) vs left in (leaky).</p>
+    <table class="table">
+      <thead><tr><th>Model</th><th>Clean</th><th>Leaky</th><th>Inflation</th></tr></thead>
+      <tbody>
+      {% for label, clean, leaky in leakage %}
+        <tr><td>{{ label }}</td><td>{{ '%.1f' % clean }}%</td><td>{{ '%.1f' % leaky }}%</td>
+            <td class="up">+{{ '%.1f' % (leaky - clean) }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <p class="note">Leaky models score 98–100% on test scans that have a copy in the training set, so they are
+      partly memorising rather than generalising.</p>
+  </section>
+</div>
+
+{% if fixes %}
+<section class="panel">
+  <h2 class="section-title">Fixing the source shortcut</h2>
+  <p class="section-sub">Accuracy per class and image source. "Main" = the 512×512 figshare collection that dominates
+    the tumor classes; "other" = the remaining sources, where the baseline fails most.</p>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>Training variant</th><th>Accuracy</th><th>Missed tumors</th>
+        {% for h in source_headers %}<th>{{ h }}</th>{% endfor %}</tr></thead>
+      <tbody>
+      {% for f in fixes %}
+        <tr class="{{ 'final' if loop.last }}"><td>{{ f.label }}</td><td>{{ '%.1f' % f.acc }}%</td><td>{{ f.missed }}</td>
+          {% for c in f.cells %}<td class="{{ 'low' if c is not none and c < 60 }}">{{ '%.1f' % c if c is not none else '–' }}{{ '%' if c is not none }}</td>{% endfor %}</tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="note">Each variant was trained once (one seed), so differences of 1–2 points between variants are within noise.
+    Gliomas from other sources remain the open problem: the clean training set contains none.</p>
+</section>
+{% endif %}
+
+<h2 class="gallery-title">Figures</h2>
+<div class="figures">
+  {% for file, title, caption in figures %}
+  <figure class="panel figure">
+    <a href="{{ url_for('figure', name=file) }}" target="_blank" rel="noopener">
+      <img src="{{ url_for('figure', name=file) }}" alt="{{ title }}" loading="lazy">
+    </a>
+    <figcaption><b>{{ title }}.</b> {{ caption }}</figcaption>
+  </figure>
+  {% endfor %}
+</div>
+</div>
+{% endblock %}

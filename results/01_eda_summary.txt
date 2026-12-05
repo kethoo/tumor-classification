@@ -1,0 +1,110 @@
+01 EDA SUMMARY
+Total images: 7200
+Original counts:
+orig_split  Testing  Training  total
+label                               
+glioma          400      1400   1800
+meningioma      400      1400   1800
+notumor         400      1400   1800
+pituitary       400      1400   1800
+total          1600      5600   7200
+
+Color modes:
+mode
+RGB     4129
+L       3067
+RGBA       3
+P          1
+
+Size stats:
+        width  height
+count  7200.0  7200.0
+mean    453.3   456.9
+std     130.0   124.4
+min     150.0   167.0
+25%     442.0   449.0
+50%     512.0   512.0
+75%     512.0   512.0
+max    1375.0  1446.0
+
+Top sizes:
+512x512    5014
+225x225     338
+630x630      90
+201x251      57
+228x221      51
+232x217      50
+442x442      48
+236x236      48
+150x198      44
+200x252      43
+
+Exact duplicate files (MD5): 187
+HAMMING_THRESHOLD: 4
+Near-duplicate pairs: 5893
+  within Training: 3450
+  within Testing: 416
+  Training<->Testing: 2027
+  label conflicts: 47
+Label conflict types:
+label_i     label_j   
+glioma      meningioma    31
+            notumor        3
+meningioma  glioma         8
+            notumor        1
+notumor     glioma         1
+            meningioma     1
+pituitary   meningioma     2
+
+Threshold sweep:
+ threshold  pairs  cross_split  label_conflict  images_involved
+         0   1930          698               2             1580
+         1   1930          698               2             1580
+         2   3885         1380              11             2293
+         3   3885         1380              11             2293
+         4   5893         2027              47             3548
+         5   5893         2027              47             3548
+         6   8799         2960             351             4988
+         7   8799         2960             351             4988
+         8  14853         4740            1992             6132
+
+Chained groups (diagnostic): 1103 groups, 3548 images, median size 2, max 28
+Largest chained groups:
+ size                          labels                          splits
+   28                 {'notumor': 28}  {'Training': 22, 'Testing': 6}
+   26                 {'notumor': 26}  {'Training': 19, 'Testing': 7}
+   22                 {'notumor': 22}  {'Training': 18, 'Testing': 4}
+   21                 {'notumor': 21} {'Training': 11, 'Testing': 10}
+   18                 {'notumor': 18}  {'Training': 16, 'Testing': 2}
+   17                 {'notumor': 17}  {'Training': 16, 'Testing': 1}
+   17 {'glioma': 10, 'meningioma': 7}  {'Training': 16, 'Testing': 1}
+   16                 {'notumor': 16}  {'Training': 10, 'Testing': 6}
+   14                 {'notumor': 14}  {'Training': 11, 'Testing': 3}
+   14                 {'notumor': 14}   {'Training': 9, 'Testing': 5}
+
+Share of images with a near-duplicate:
+orig_split  Testing  Training
+label                        
+glioma        0.320     0.299
+meningioma    0.470     0.361
+notumor       0.952     0.847
+pituitary     0.395     0.416
+
+Removed by reason:
+label                        glioma  meningioma  notumor  pituitary
+drop_reason      orig_split                                        
+label_conflict   Testing          8          13        0          0
+                 Training        21          24        5          2
+test_leak        Training        92         179      720        141
+within_split_dup Testing         24          21      171         31
+                 Training       153         145      297        227
+
+Images removed in cleaning: 2274
+Clean split:
+split       train  val  test
+label                       
+glioma        964  170   368
+meningioma    894  158   366
+notumor       321   57   229
+pituitary     875  155   369
+total        3054  540  1332

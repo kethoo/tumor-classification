@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NeuroScan AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="welcome-body">
+  <form class="welcome-card" id="welcome-form">
+    <div class="welcome-top">
+      <div class="logo logo-lg" aria-hidden="true">{% include 'logo.svg' %}</div>
+      <div>
+        <div class="welcome-brand serif">NeuroScan AI</div>
+        <div class="welcome-tag mono">NEURO-IMAGING SUITE</div>
+      </div>
+      <span class="pill pill-dot {{ 'pill-warn' if not models }}">{{ 'Engine ready' if models else 'No model weights' }}</span>
+    </div>
+
+    <h1 class="serif welcome-h1">Welcome back, Doctor.</h1>
+    <p class="welcome-lead">Enter your name to open the MRI lightbox and the 4-class neuro-oncology classifier
+      (glioma · meningioma · pituitary · no tumor).</p>
+
+    <label class="field-label" for="name">Attending clinician</label>
+    <div class="name-field">
+      <span class="serif name-prefix">Dr.</span>
+      <input id="name" class="serif" autocomplete="off" placeholder="Keso" maxlength="40">
+    </div>
+    <div class="field-hint">Leave blank to enter as <b>Dr. Keso</b></div>
+
+    <div class="field-label">Clinical division</div>
+    <div class="chips" role="radiogroup">
+      {% for d in ['Neuro-Oncology', 'Radiology', 'Data Science Lab'] %}
+      <button type="button" class="chip{{ ' active' if loop.first }}" role="radio" aria-checked="{{ 'true' if loop.first else 'false' }}">{{ d }}</button>
+      {% endfor %}
+    </div>
+
+    <label class="field-label" for="weights">Neural network weights</label>
+    <div class="select-wrap">
+      <select id="weights" {{ 'disabled' if not models }}>
+        {% for m in models %}<option value="{{ m.key }}">{{ m.short }} · {{ m.summary }}</option>{% endfor %}
+        {% if not models %}<option>Download the .pt files into models/ first</option>{% endif %}
+      </select>
+    </div>
+
+    <button class="btn-primary" type="submit">Enter suite
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </button>
+  </form>
+
+  <script>
+    (() => {
+      const chips = [...document.querySelectorAll('.chip')];
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem('neuroscan.session') || '{}'); } catch (e) {}
+      const select = (chip) => chips.forEach((c) => {
+        c.classList.toggle('active', c === chip);
+        c.setAttribute('aria-checked', c === chip);
+      });
+      chips.forEach((c) => c.addEventListener('click', () => select(c)));
+      if (saved.name) document.getElementById('name').value = saved.name;
+      const prev = chips.find((c) => c.textContent === saved.division);
+      if (prev) select(prev);
+      const weights = document.getElementById('weights');
+      if (saved.model && [...weights.options].some((o) => o.value === saved.model)) weights.value = saved.model;
+
+      document.getElementById('welcome-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const session = {
+          name: document.getElementById('name').value.trim().replace(/^dr\.?\s*/i, '') || 'Keso',
+          division: document.querySelector('.chip.active').textContent,
+          model: weights.value,
+        };
+        try { localStorage.setItem('neuroscan.session', JSON.stringify(session)); } catch (err) {}
+        location.href = '{{ url_for("scanner_page") }}';
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+model,accuracy,macro_f1,roc_auc,acc_test_with_train_copy,acc_test_without_copy,recall_glioma,recall_meningioma,recall_notumor,recall_pituitary
+resnet50,0.8506,0.8449,0.9639,0.8292,0.8644,0.7826,0.7022,0.9956,0.9756
+efficientnet_b0,0.8341,0.8285,0.9568,0.8023,0.8545,0.7989,0.694,0.9476,0.9377
+convnext_tiny,0.9377,0.9343,0.9778,0.952,0.9285,0.8641,0.9153,1.0,0.9946
+convnext_tiny_leaky,0.9595,0.9587,0.9911,1.0,0.9334,0.8614,0.9918,1.0,1.0

@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+
+{% block meta %}
+<label class="meta-select">WEIGHTS:
+  <select id="model" {{ 'disabled' if not models }}>
+    {% for m in models %}<option value="{{ m.key }}" data-clahe="{{ 1 if m.clahe else 0 }}">{{ m.short }}</option>{% endfor %}
+    {% if not models %}<option>none found</option>{% endif %}
+  </select>
+</label>
+<span class="sep">·</span> CAL: <span id="cal">CLAHE</span>
+<span class="sep">·</span> INPUT: 224×224
+{% endblock %}
+
+{% block content %}
+{% if not models %}
+<div class="banner">
+  No model weights found in <code>{{ models_dir }}</code>. Download <b>05_balanced_style.pt</b> and
+  <b>03_convnext_tiny.pt</b> from Drive <code>brain-tumor-mri/models/</code> into that folder, then restart the app.
+</div>
+{% endif %}
+
+<div class="suite-grid">
+  <!-- left: import + reference cohort -->
+  <div class="col">
+    <section class="panel">
+      <div class="panel-head"><span class="eyebrow">01 / Study import</span><span class="eyebrow-right mono">JPG · PNG</span></div>
+      <label class="dropzone" id="dropzone">
+        <input type="file" id="file-input" accept="image/*" hidden>
+        <span class="icon-chip">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
+        </span>
+        <span class="dz-title">Upload MRI slice</span>
+        <span class="dz-sub">Drop a scan here or browse</span>
+      </label>
+    </section>
+
+    <section class="panel panel-grow">
+      <div class="panel-head"><span class="eyebrow">02 / Reference cohort</span><span class="count-pill" title="Held-out test scans, never seen in training">{{ samples|length }} test scans</span></div>
+      <div class="cohort">
+        {% for s in samples %}
+        <button class="cohort-item" type="button" data-file="{{ s.file }}" data-study="{{ s.study }}" data-id="{{ s.id }}" data-note="{{ s.note }}">
+          <img src="{{ url_for('static', filename='samples/' + s.file) }}" alt="" loading="lazy">
+          <span class="cohort-text">
+            <span class="cohort-title">{{ s.title }}</span>
+            <span class="cohort-meta mono{{ ' warn' if 'failure' in s.note }}">{{ s.note|upper }}</span>
+          </span>
+        </button>
+        {% endfor %}
+      </div>
+      <div class="pipeline">
+        <div class="pipeline-title">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 7 3 3M5 19l9.5-9.5a2.1 2.1 0 0 0-3-3L2 16v3h3Z"/><path d="M19 3v4M17 5h4"/></svg>
+          Tensor pipeline</div>
+        Slices are cropped to the brain and resampled to <b>224×224</b>; the final model also applies <b>CLAHE</b> contrast normalisation.
+      </div>
+    </section>
+  </div>
+
+  <!-- centre: lightbox -->
+  <section class="lightbox">
+    <div class="lb-bar mono">
+      <span class="lb-study"><span class="dot" id="study-dot"></span>STUDY: <b id="study">NO STUDY LOADED</b></span>
+      <span class="lb-info">SOURCE: <span id="source">—</span><span class="sep">|</span>ORIGINAL: <span id="orig">—</span></span>
+    </div>
+
+    <div class="stage" id="stage">
+      <div class="ruler ruler-x" aria-hidden="true"></div>
+      <div class="ruler ruler-y" aria-hidden="true"></div>
+      <div class="overlay tl mono"><div>ID: <span id="ov-id">—</span></div><div>W: <span id="ov-w">100</span>% / C: <span id="ov-c">100</span>%</div></div>
+      <div class="overlay tr mono">MAG: <span id="ov-mag">1.0</span>x</div>
+      <div class="overlay bl mono">GRAD-CAM: <span id="ov-cam">—</span></div>
+      <div class="overlay br mono">512×512 DISPLAY</div>
+
+      <div class="frame" id="frame">
+        <div class="zoom" id="zoom">
+          <img id="scan-img" alt="MRI slice" hidden>
+          <img id="heat-img" alt="" hidden>
+        </div>
+        <div class="grid-overlay" id="grid-overlay" hidden></div>
+        <div class="frame-empty" id="frame-empty">
+          <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="12" cy="12" r="4.5"/><path d="M12 3v3.5M12 17.5V21M3 12h3.5M17.5 12H21"/></svg>
+          <span>Import a slice or choose a reference scan</span>
+        </div>
+        <div class="heat-switch" id="heat-switch" hidden></div>
+      </div>
+    </div>
+
+    <div class="lb-controls">
+      <label class="pill-slider">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z"/></svg>
+        <span class="ps-label">Backlight</span>
+        <input type="range" id="brightness" min="50" max="150" step="5" value="100">
+        <output id="brightness-out" class="mono">100%</output>
+      </label>
+      <label class="pill-slider">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor"/></svg>
+        <span class="ps-label">Contrast</span>
+        <input type="range" id="contrast" min="50" max="150" step="5" value="100">
+        <output id="contrast-out" class="mono">100%</output>
+      </label>
+      <label class="pill-slider" id="opacity-pill">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s6 6.2 6 10.5A6 6 0 0 1 6 13.5C6 9.2 12 3 12 3Z"/></svg>
+        <span class="ps-label">Heatmap</span>
+        <input type="range" id="opacity" min="0" max="100" step="5" value="60">
+        <output id="opacity-out" class="mono">60%</output>
+      </label>
+    </div>
+
+    <div class="lb-tools">
+      <button class="tool" id="tool-invert" type="button" aria-pressed="false" title="Invert the display (the model input is not inverted)">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 21 21 3" /><path d="M12 3h6a3 3 0 0 1 3 3v6Z" fill="currentColor"/></svg>
+        Invert</button>
+      <button class="tool" id="tool-grid" type="button" aria-pressed="false">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 3v18M3 12h18"/></svg>
+        Grid</button>
+      <button class="tool tool-icon" id="tool-zoom" type="button" title="Magnify (1x / 1.5x / 2x)" aria-label="Magnify">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8M10.5 8v5M8 10.5h5"/></svg>
+      </button>
+      <button class="tool" id="tool-cam" type="button" aria-pressed="true" disabled>
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M12.5 2.5c.4 3-1.6 4.4-3 6.2C8.2 10.3 7 12 7 14.3a5 5 0 0 0 10 .2c0-1.6-.6-3-1.6-4.2-.2 1.2-.9 2.1-1.9 2.4.6-3.4-.2-7.3-1-10.2Z"/></svg>
+        Grad-CAM</button>
+      <button class="tool" id="compare" type="button" aria-pressed="false" title="Also run the baseline (03) model and compare" {{ 'disabled' if models|length < 2 }}>
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="7.5" height="16" rx="2"/><rect x="13.5" y="4" width="7.5" height="16" rx="2"/></svg>
+        <span id="compare-label">Compare</span></button>
+      <button class="run-btn" id="run" type="button" disabled>
+        <span class="run-label">Run diagnostic scan</span><span class="spinner" aria-hidden="true"></span>
+      </button>
+    </div>
+  </section>
+
+  <!-- right: diagnosis + probabilities -->
+  <div class="col">
+    <section class="panel">
+      <div class="panel-head"><span class="eyebrow">03 / Primary diagnosis</span><span class="eyebrow-right mono" id="status">IDLE</span></div>
+      <div id="diagnosis">
+        <div class="empty-state">
+          <span class="icon-chip icon-chip-lg">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h5V7h4v10h4v-5h5"/></svg>
+          </span>
+          <div class="serif empty-title" id="empty-title">Awaiting study</div>
+          <div class="empty-sub" id="empty-sub">Import a slice or choose one from the reference cohort.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel panel-grow">
+      <div class="panel-head">
+        <span class="eyebrow">Probability distribution</span>
+        <span class="eyebrow-right mono" id="dist-legend">SOFTMAX</span>
+      </div>
+      <div id="distribution" class="dist"></div>
+      <div class="actions">
+        <button class="btn-ghost" id="copy-note" type="button" disabled>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+          <span>Copy clinical note</span></button>
+        <button class="btn-solid" id="save-report" type="button" disabled>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>
+          Save report</button>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>window.NEUROSCAN = {threshold: {{ threshold }}, classes: [
+  {cls: 'glioma', nice: 'Glioma'}, {cls: 'meningioma', nice: 'Meningioma'},
+  {cls: 'pituitary', nice: 'Pituitary'}, {cls: 'notumor', nice: 'No Tumor'}]};</script>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% endblock %}

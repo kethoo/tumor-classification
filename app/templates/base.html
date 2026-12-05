@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NeuroScan AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="shell">
+    <header class="suite-header">
+      <div class="logo" aria-hidden="true">{% include 'logo.svg' %}</div>
+      <div class="suite-title">
+        <div class="suite-name">
+          <span class="serif"><span data-doctor>Dr. Keso</span> — Neuro-Imaging Suite</span>
+          <span class="pill pill-dot" data-division>Neuro-Oncology</span>
+        </div>
+        <div class="suite-meta mono">{% block meta %}{% endblock %}</div>
+      </div>
+      <nav class="suite-nav">
+        <a class="pill-btn{{ ' active' if page == 'scanner' }}" href="{{ url_for('scanner_page') }}">Lightbox</a>
+        <a class="pill-btn{{ ' active' if page == 'results' }}" href="{{ url_for('results') }}">Project results</a>
+        <span class="pill-btn status"><span class="dot"></span>Research prototype</span>
+        <a class="pill-btn" href="{{ url_for('welcome') }}">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H3"/></svg>
+          Switch doctor</a>
+      </nav>
+    </header>
+
+    {% block content %}{% endblock %}
+
+    <footer class="footer">
+      Trained on the public <i>Brain Tumor MRI Dataset</i> (Kaggle) after removing duplicate and leaked images.
+      Research prototype, not a medical device. Known limitation: gliomas from image sources missing from the
+      training data are often classified as <i>no tumor</i>.
+    </footer>
+  </div>
+  <script>
+    // Doctor name and division chosen on the welcome screen (per browser; falls back to defaults)
+    (() => {
+      let s = {};
+      try { s = JSON.parse(localStorage.getItem('neuroscan.session') || '{}'); } catch (e) {}
+      document.querySelectorAll('[data-doctor]').forEach((el) => el.textContent = 'Dr. ' + (s.name || 'Keso'));
+      document.querySelectorAll('[data-division]').forEach((el) => el.textContent = s.division || 'Neuro-Oncology');
+      window.NEUROSCAN_SESSION = s;
+    })();
+  </script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

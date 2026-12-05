@@ -1,0 +1,7 @@
+model,n,accuracy,macro_f1,missed_tumors,missed_tumor_rate,glioma|512x512,glioma|other,meningioma|512x512,meningioma|other,notumor|other,pituitary|512x512,pituitary|other,notumor|512x512
+baseline (03),1332,0.938,0.934,51,0.046,0.984,0.274,0.981,0.735,1.0,0.994,1.0,
+balanced_sampler,1332,0.946,0.944,30,0.027,0.977,0.339,0.981,0.867,0.982,0.994,1.0,
+style_aug,1332,0.943,0.941,34,0.031,0.99,0.452,0.974,0.735,0.982,0.994,1.0,
+balanced+style,1332,0.941,0.941,27,0.024,0.98,0.435,0.963,0.806,0.982,0.989,1.0,
+cv_mixed (all clean images),4926,0.978,0.977,21,0.005,0.992,0.548,0.978,0.863,0.978,0.994,0.962,0.833
+cv_mixed (original test images only),1332,0.959,0.959,15,0.014,0.987,0.548,0.978,0.867,0.991,0.994,1.0,

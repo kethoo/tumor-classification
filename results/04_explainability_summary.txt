@@ -1,0 +1,65 @@
+04 EXPLAINABILITY & ERROR ANALYSIS SUMMARY
+model: convnext_tiny (03_convnext_tiny.pt)   device: cuda
+test accuracy: 0.9377   misclassified: 83 of 1332
+
+Errors (rows = true, columns = predicted):
+predicted   glioma  meningioma  notumor  pituitary
+true                                              
+glioma           0          18       31          1
+meningioma       6           0       20          5
+pituitary        0           2        0          0
+
+Share of Grad-CAM weight inside the brain, by class:
+             mean    min    25%    50%
+label                                 
+glioma      0.926  0.714  0.901  0.926
+meningioma  0.944  0.715  0.921  0.956
+notumor     0.959  0.751  0.942  0.967
+pituitary   0.972  0.870  0.963  0.978
+
+Confidence, correct vs wrong:
+          count   mean    25%    50%    75%
+correct                                    
+False      83.0  0.792  0.670  0.849  0.922
+True     1249.0  0.887  0.875  0.886  0.902
+
+Confidence threshold as a review flag:
+ threshold  share_flagged  accuracy_unflagged  errors_caught
+       0.6          0.024               0.948          0.181
+       0.7          0.042               0.955          0.301
+       0.8          0.071               0.959          0.386
+       0.9          0.721               0.922          0.651
+
+Test images per class and size group:
+size_group  512x512  other
+label                     
+glioma          306     62
+meningioma      268     98
+notumor           3    226
+pituitary       361      8
+
+Accuracy per class and size group:
+size_group  512x512  other
+label                     
+glioma        0.984  0.274
+meningioma    0.981  0.735
+notumor       1.000  1.000
+pituitary     0.994  1.000
+
+Most confident mistakes:
+                            path      label    pred  confidence  cam_in_brain size_group  has_train_copy
+    Testing/glioma/Te-gl_335.jpg     glioma notumor       0.985         1.000      other           False
+    Testing/glioma/Te-gl_358.jpg     glioma notumor       0.981         0.838      other           False
+    Testing/glioma/Te-gl_277.jpg     glioma notumor       0.977         0.979      other           False
+Testing/meningioma/Te-me_202.jpg meningioma notumor       0.974         0.905      other            True
+    Testing/glioma/Te-gl_341.jpg     glioma notumor       0.974         0.977      other           False
+     Testing/glioma/Te-gl_43.jpg     glioma notumor       0.973         0.901      other           False
+    Testing/glioma/Te-gl_372.jpg     glioma notumor       0.971         0.976      other           False
+ Testing/meningioma/Te-me_31.jpg meningioma notumor       0.965         0.977      other            True
+    Testing/glioma/Te-gl_264.jpg     glioma notumor       0.965         0.952      other           False
+Testing/meningioma/Te-me_138.jpg meningioma notumor       0.965         1.000      other            True
+    Testing/glioma/Te-gl_318.jpg     glioma notumor       0.964         0.952      other           False
+Testing/meningioma/Te-me_117.jpg meningioma notumor       0.964         0.950      other            True
+    Testing/glioma/Te-gl_351.jpg     glioma notumor       0.961         0.859      other           False
+    Testing/glioma/Te-gl_187.jpg     glioma notumor       0.955         0.994      other           False
+    Testing/glioma/Te-gl_143.jpg     glioma notumor       0.955         1.000      other           False
